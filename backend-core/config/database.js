@@ -17,21 +17,29 @@ if (dialect === "sqlite") {
   });
 } else if (dialect === "postgres") {
   // CockroachDB (NewSQL) menggunakan protokol PostgreSQL
-  sequelize = new Sequelize(
-    process.env.COCKROACH_DB || "islamic_currency_db",
-    process.env.COCKROACH_USER || "root",
-    process.env.COCKROACH_PASSWORD || "",
-    {
+  const postgresOptions = {
       host: process.env.COCKROACH_HOST || "127.0.0.1",
       port: parseInt(process.env.COCKROACH_PORT || "26257", 10),
       dialect: "postgres",
-      dialectOptions: {
-        ssl: process.env.COCKROACH_SSL === "true" ? { rejectUnauthorized: false } : undefined,
-      },
+      dialectOptions: { ssl: { rejectUnauthorized: false } },
       logging: false,
       pool: { max: 20, min: 2, idle: 10000 },
-    }
-  );
+  };
+
+  if (process.env.DATABASE_URL) {
+    // Provider-managed PostgreSQL (Neon, etc.) supplies a complete connection URI.
+    sequelize = new Sequelize(process.env.DATABASE_URL, postgresOptions);
+  } else {
+    postgresOptions.dialectOptions.ssl = process.env.COCKROACH_SSL === "true"
+      ? { rejectUnauthorized: false }
+      : undefined;
+    sequelize = new Sequelize(
+      process.env.COCKROACH_DB || "islamic_currency_db",
+      process.env.COCKROACH_USER || "root",
+      process.env.COCKROACH_PASSWORD || "",
+      postgresOptions
+    );
+  }
 } else {
   throw new Error(`DB_DIALECT tidak dikenal: "${dialect}". Gunakan "sqlite" (dev) atau "postgres" (CockroachDB).`);
 }
