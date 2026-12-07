@@ -61,7 +61,7 @@ export function Login({ onLogin }) {
           {mode === "login" ? "Belum punya akun? Daftar (role USER)" : "Sudah punya akun? Masuk"}
         </button>
         <div className="border-t border-slate-800 pt-4 text-[11px] text-slate-500 leading-relaxed">
-          Akun bawaan seed: <code className="text-amber-400">admin/admin123</code> · <code className="text-amber-400">auditor/audit123</code> ·{" "}
+          Gunakan kredensial akun yang diberikan administrator. Pendaftaran mandiri membuat akun dengan role USER.
           <code className="text-amber-400">notaris/notar123</code> · <code className="text-amber-400">user/user123</code>
         </div>
       </div>
