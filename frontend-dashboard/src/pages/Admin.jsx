@@ -20,8 +20,12 @@ export function Admin() {
   const load = async () => {
     try {
       const { users: rows } = await api.listUsers();
-      setUsers(rows);
-      const entries = await Promise.all(rows.map(async (user) => {
+      const normalizedUsers = rows.map((user) => ({
+        ...user,
+        roles: (user.roles || []).map((role) => typeof role === "string" ? { name: role } : role),
+      }));
+      setUsers(normalizedUsers);
+      const entries = await Promise.all(normalizedUsers.map(async (user) => {
         try { return [user.user_id, (await api.listPasskeys(user.user_id)).passkeys]; }
         catch { return [user.user_id, []]; }
       }));
