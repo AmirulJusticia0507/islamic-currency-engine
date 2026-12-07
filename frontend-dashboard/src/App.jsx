@@ -47,7 +47,12 @@ export default function App() {
     }).catch(() => setToken("")).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400 text-sm">Memuat...</div>;
+  if (loading) return (
+    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center gap-3 text-slate-400 text-sm" role="status" aria-live="polite">
+      <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-700 border-t-emerald-400" aria-hidden="true" />
+      <span>Menyiapkan aplikasi…</span>
+    </div>
+  );
 
   if (!auth) {
     return (

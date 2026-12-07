@@ -83,7 +83,7 @@ export function Login({ onLogin, theme = "dark", onThemeToggle }) {
           </div>
           {error && <p className="text-xs text-rose-400 bg-rose-900/40 border border-rose-900 rounded-lg px-3 py-2">{error}</p>}
           <button className="w-full px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-lg transition-all shadow-md shadow-emerald-700/20">
-            {loading ? "Memuat..." : mode === "login" ? "Masuk" : "Daftar"}
+            {loading ? (mode === "login" ? "Sedang masuk…" : "Membuat akun…") : mode === "login" ? "Masuk" : "Daftar"}
           </button>
         </form>
         {mode === "login" && <button type="button" onClick={signInWithPasskey} disabled={passkeyBusy} className="w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white font-bold text-sm rounded-lg border border-slate-700">{passkeyBusy ? "Menunggu autentikasi..." : "Masuk dengan Sidik Jari / Face ID"}</button>}
