@@ -37,7 +37,15 @@ export function Admin() {
     setBusyId(user.id);
     setError("");
     try {
-      await api.assignRole(user.user_id, role);
+      const result = await api.assignRole(user.user_id, role);
+      const assignedRoles = result.user?.roles || [];
+      if (assignedRoles.length !== 1 || assignedRoles[0] !== role) {
+        throw new Error(`Server menyimpan role: ${assignedRoles.join(", ") || "tidak ada"}. Pilihan diminta: ${role}.`);
+      }
+      setUsers((current) => current.map((item) => item.user_id === user.user_id
+        ? { ...item, roles: assignedRoles.map((name) => ({ name })) }
+        : item));
+      setNotice(`Role ${user.user_id} berhasil diubah menjadi ${role}.`);
       await load();
     } catch (e) {
       setError(e.message);
