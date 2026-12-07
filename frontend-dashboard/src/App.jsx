@@ -24,6 +24,14 @@ export default function App() {
   const [auth, setAuth] = useState(null);
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState("dashboard");
+  const [theme, setTheme] = useState(() => window.localStorage.getItem("idce_theme") || "dark");
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("idce_theme", theme);
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = theme === "dark" ? "#020617" : "#f8fafc";
+  }, [theme]);
 
   useEffect(() => {
     if (!getToken()) return setLoading(false);
@@ -35,6 +43,8 @@ export default function App() {
   if (!auth) {
     return (
       <Login
+        theme={theme}
+        onThemeToggle={() => setTheme((current) => current === "dark" ? "light" : "dark")}
         onLogin={(user) => {
           setAuth(user);
           setActive("dashboard");
@@ -53,6 +63,8 @@ export default function App() {
         onChange={setActive}
         permissions={perms}
         user={auth}
+        theme={theme}
+        onThemeToggle={() => setTheme((current) => current === "dark" ? "light" : "dark")}
         onLogout={() => {
           setToken("");
           setAuth(null);

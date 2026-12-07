@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, setToken } from "../api/client";
 
-export function Login({ onLogin }) {
+export function Login({ onLogin, theme = "dark", onThemeToggle }) {
   const [user_id, setUser] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -26,6 +26,14 @@ export function Login({ onLogin }) {
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
+      <button
+        type="button"
+        onClick={onThemeToggle}
+        aria-label={theme === "dark" ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
+        className="fixed right-4 top-4 grid h-10 w-10 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-lg text-amber-300 hover:bg-slate-800"
+      >
+        {theme === "dark" ? "☀" : "☾"}
+      </button>
       <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 space-y-6">
         <div className="text-center space-y-1">
           <span className="text-3xl">☪️</span>
@@ -62,7 +70,6 @@ export function Login({ onLogin }) {
         </button>
         <div className="border-t border-slate-800 pt-4 text-[11px] text-slate-500 leading-relaxed">
           Gunakan kredensial akun yang diberikan administrator. Pendaftaran mandiri membuat akun dengan role USER.
-          <code className="text-amber-400">notaris/notar123</code> · <code className="text-amber-400">user/user123</code>
         </div>
       </div>
     </div>
