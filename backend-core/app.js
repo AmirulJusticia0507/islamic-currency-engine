@@ -20,7 +20,17 @@ const { notFound, errorHandler } = require("./middleware");
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error("Origin tidak diizinkan oleh konfigurasi CORS"));
+  },
+}));
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (req, res) => res.json({ status: "ok", engine: "islamic-currency-engine", time: new Date().toISOString() }));

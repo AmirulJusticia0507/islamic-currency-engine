@@ -1,8 +1,10 @@
 const jwt = require("jsonwebtoken");
 const { User, Role, Permission } = require("../models");
 
-const JWT_SECRET = process.env.JWT_SECRET || "idce_jwt_secret_dev";
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === "production" ? "" : "idce_jwt_secret_dev");
 const JWT_EXPIRES = process.env.JWT_EXPIRES || "12h";
+
+if (!JWT_SECRET) throw new Error("JWT_SECRET wajib diatur pada environment production");
 
 function signToken(user) {
   return jwt.sign({ sub: user.user_id, uid: user.id }, JWT_SECRET, { expiresIn: JWT_EXPIRES });

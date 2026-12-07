@@ -33,7 +33,9 @@ function getPublicKey() {
 
 function hmacSign(payload) {
   const message = typeof payload === "string" ? payload : JSON.stringify(payload);
-  return crypto.createHmac("sha512", process.env.CURRENCY_SECRET_KEY || "secret_key_syariah_digital_currency").update(message).digest("hex");
+  const secret = process.env.CURRENCY_SECRET_KEY || (process.env.NODE_ENV === "production" ? "" : "secret_key_syariah_digital_currency");
+  if (!secret) throw new Error("CURRENCY_SECRET_KEY wajib diatur pada environment production");
+  return crypto.createHmac("sha512", secret).update(message).digest("hex");
 }
 
 function hmacVerify(payload, signature) {
