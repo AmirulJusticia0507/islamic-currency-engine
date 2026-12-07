@@ -19,7 +19,16 @@ export function Navbar({ active, onChange, permissions = [], onLogout, user, the
     <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex min-h-16 items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              onChange("dashboard");
+              setMenuOpen(false);
+            }}
+            aria-label="Kembali ke Dashboard"
+            title="Kembali ke Dashboard"
+            className="flex min-w-0 items-center gap-2.5 rounded-lg text-left outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-emerald-400 sm:gap-3"
+          >
             <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-amber-400/30 bg-slate-900 text-lg text-amber-300 sm:h-10 sm:w-10">
               ☪
             </span>
@@ -31,7 +40,7 @@ export function Navbar({ active, onChange, permissions = [], onLogout, user, the
                 Admin · Auditor · Notaris Panel
               </p>
             </div>
-          </div>
+          </button>
 
           <div className="flex shrink-0 items-center gap-2">
             <button
