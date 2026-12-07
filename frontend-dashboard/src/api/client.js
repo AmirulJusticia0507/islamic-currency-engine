@@ -18,6 +18,7 @@ async function request(path, options = {}) {
       headers,
       signal: AbortSignal.timeout(20000),
       ...options,
+      cache: "no-store",
     });
   } catch (err) {
     if (err.name === "TimeoutError" || err.name === "AbortError") {
