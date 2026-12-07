@@ -1,11 +1,9 @@
 const router = require("express").Router();
 const biometricController = require("../controllers/biometricController");
 const { requireAuth, requirePermission } = require("../middleware/auth");
+const asyncHandler = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 
 router.use(requireAuth);
-router.get("/", requirePermission("biometric.manage"), biometricController.listDevices);
-router.post("/register", requirePermission("biometric.manage"), biometricController.registerDevice);
-router.post("/verify", requirePermission("biometric.manage"), biometricController.verify);
-router.delete("/:device_id", requirePermission("biometric.manage"), biometricController.revokeDevice);
-
+router.post("/transfer/options", requirePermission("transaction.transfer"), asyncHandler(biometricController.transferOptions));
+router.post("/transfer/verify", requirePermission("transaction.transfer"), asyncHandler(biometricController.verifyTransfer));
 module.exports = router;

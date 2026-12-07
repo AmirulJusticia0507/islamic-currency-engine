@@ -1,4 +1,4 @@
-const { SyariahTransaction } = require("../models");
+const { SyariahTransaction, WebAuthnChallenge } = require("../models");
 const { atomicTransfer } = require("../utils/ledger");
 const { validateTransferPayload, validateAkad, dinarToGoldGram, buildCanonicalMessage } = require("../utils/shariahValidator");
 const { rsaVerify, getPublicKey } = require("../utils/keys");
@@ -8,16 +8,23 @@ exports.transfer = async (req, res) => {
   const { sender, receiver, amount, akad_type, biometric_token } = req.body;
 
   const biometric = verifyBiometricToken(biometric_token);
-  if (!biometric) {
+  if (!biometric || !biometric.u) {
     return res.status(401).json({ status: "REJECTED", reason: "biometric_token tidak valid / kedaluwarsa. Verifikasi sidik jari dulu." });
   }
-  if (biometric.w !== sender) {
+  if (biometric.w !== sender || biometric.u !== req.user.user_id) {
     return res.status(401).json({ status: "REJECTED", reason: "perangkat biometrik tidak terdaftar untuk wallet pengirim" });
   }
-
   const errors = validateTransferPayload({ sender, receiver, amount });
   if (errors.length) return res.status(400).json({ error: errors.join("; ") });
   if (!validateAkad(akad_type)) return res.status(400).json({ error: `akad_type harus salah satu dari SARF, WADIAH, UJRAH` });
+
+  const authorizationUsed = await WebAuthnChallenge.sequelize.transaction(async (transaction) => {
+    const row = await WebAuthnChallenge.findOne({ where: { challenge_id: `token:${biometric.j}`, user_id: req.user.user_id, purpose: "transfer_token" }, transaction, lock: transaction.LOCK.UPDATE });
+    if (!row || new Date(row.expires_at).getTime() < Date.now()) return true;
+    await row.destroy({ transaction });
+    return false;
+  });
+  if (authorizationUsed) return res.status(401).json({ status: "REJECTED", reason: "Otorisasi biometrik sudah dipakai atau kedaluwarsa. Verifikasi ulang." });
 
   const goldGram = dinarToGoldGram(amount);
   const result = await atomicTransfer({

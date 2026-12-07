@@ -3,8 +3,8 @@ const { hmacSign, hmacVerify } = require("./keys");
 
 const TOKEN_TTL_MS = 2 * 60 * 1000; // 2 menit
 
-function issueBiometricToken(walletAddress, deviceId) {
-  const payload = Buffer.from(JSON.stringify({ w: walletAddress, d: deviceId, exp: Date.now() + TOKEN_TTL_MS })).toString("base64");
+function issueBiometricToken(walletAddress, deviceId, userId) {
+  const payload = Buffer.from(JSON.stringify({ w: walletAddress, d: deviceId, u: userId, j: crypto.randomUUID(), exp: Date.now() + TOKEN_TTL_MS })).toString("base64");
   const sig = hmacSign(payload);
   return `${payload}.${sig}`;
 }

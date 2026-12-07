@@ -15,11 +15,16 @@ const LegalDispute = require("./LegalDispute");
 const GoldPrice = require("./GoldPrice");
 const AuditLog = require("./AuditLog");
 const Notification = require("./Notification");
+const PasskeyCredential = require("./PasskeyCredential");
+const WebAuthnChallenge = require("./WebAuthnChallenge");
 
 SyariahTransaction.belongsTo(UserWallet, { foreignKey: "sender_wallet", targetKey: "wallet_address", as: "sender" });
 SyariahTransaction.belongsTo(UserWallet, { foreignKey: "receiver_wallet", targetKey: "wallet_address", as: "receiver" });
 LegalContract.belongsTo(LegalPartner, { foreignKey: "legal_partner_id", as: "partner" });
 BiometricDevice.belongsTo(UserWallet, { foreignKey: "wallet_address", targetKey: "wallet_address", as: "wallet" });
+User.hasMany(PasskeyCredential, { foreignKey: "user_id", sourceKey: "user_id", as: "passkeys" });
+PasskeyCredential.belongsTo(User, { foreignKey: "user_id", targetKey: "user_id", as: "user" });
+WebAuthnChallenge.belongsTo(User, { foreignKey: "user_id", targetKey: "user_id", as: "user" });
 
 User.belongsToMany(Role, { through: UserRole, foreignKey: "user_id", otherKey: "role_id", as: "roles" });
 Role.belongsToMany(User, { through: UserRole, foreignKey: "role_id", otherKey: "user_id", as: "users" });
@@ -47,4 +52,6 @@ module.exports = {
   GoldPrice,
   AuditLog,
   Notification,
+  PasskeyCredential,
+  WebAuthnChallenge,
 };

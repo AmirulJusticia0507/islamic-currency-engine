@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import { SyariahTransactionTable } from "../components/SyariahTransactionTable";
 import { QrisCard } from "../components/QrisCard";
 import { VerifySignatureCard } from "../components/VerifySignatureCard";
+import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser";
 
 const EMPTY = { sender: "", receiver: "", amount: "", akad_type: "SARF" };
 
@@ -11,7 +12,6 @@ export function Transactions() {
   const [form, setForm] = useState(EMPTY);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const [deviceId, setDeviceId] = useState(() => `DEV-${Math.random().toString(36).slice(2, 10)}`);
   const [biometricToken, setBiometricToken] = useState("");
   const [biometricOk, setBiometricOk] = useState(false);
 
@@ -24,11 +24,15 @@ export function Transactions() {
   const authorizeBiometric = async () => {
     setError("");
     try {
-      await api.registerBiometric({ wallet_address: form.sender, device_id: deviceId, device_name: "Admin Dashboard" });
-      const res = await api.verifyBiometric({ wallet_address: form.sender, device_id: deviceId });
+      if (!browserSupportsWebAuthn()) throw new Error("Browser ini belum mendukung passkey/WebAuthn.");
+      const options = await api.transferBiometricOptions();
+      const assertion = await startAuthentication({ optionsJSON: options });
+      const res = await api.verifyTransferBiometric({ ...assertion, wallet_address: form.sender, challenge: options.challenge });
       setBiometricToken(res.token);
       setBiometricOk(true);
     } catch (err) {
+      setBiometricOk(false);
+      setBiometricToken("");
       setError(err.message);
     }
   };
@@ -57,7 +61,7 @@ export function Transactions() {
     <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
       <div>
         <h2 className="text-xl font-black text-white">Akad Sarf · Transfer Kontan (Yada bi Yadin)</h2>
-        <p className="text-xs text-slate-400">Settlement real-time, bebas riba, terikat 100% gram emas (1 Dinar = 4.25 gr).</p>
+        <p className="text-xs text-slate-400">Menu ini mencatat perpindahan saldo Dinar antar-wallet, menghitung padanan emasnya (1 Dinar = 4,25 gr), lalu menyimpan akad dan bukti transaksi ke ledger. Verifikasi biometrik perangkat diperlukan sebelum pengiriman.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

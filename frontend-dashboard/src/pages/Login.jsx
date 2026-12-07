@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, setToken } from "../api/client";
+import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser";
 
 export function Login({ onLogin, theme = "dark", onThemeToggle }) {
   const [user_id, setUser] = useState("");
@@ -7,6 +8,7 @@ export function Login({ onLogin, theme = "dark", onThemeToggle }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState("login");
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -21,6 +23,25 @@ export function Login({ onLogin, theme = "dark", onThemeToggle }) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const signInWithPasskey = async () => {
+    setError("");
+    if (!user_id.trim()) return setError("Isi User ID dulu untuk masuk dengan passkey.");
+    if (!browserSupportsWebAuthn()) return setError("Browser ini belum mendukung passkey. Coba Chrome, Edge, atau Safari terbaru.");
+    setPasskeyBusy(true);
+    try {
+      const options = await api.passkeyLoginOptions({ user_id: user_id.trim() });
+      const credential = await startAuthentication({ optionsJSON: options });
+      const result = await api.passkeyLoginVerify({ ...credential, user_id: user_id.trim() });
+      setToken(result.token);
+      const me = await api.me();
+      onLogin(me.user);
+    } catch (err) {
+      setError(err.message || "Login passkey dibatalkan atau gagal.");
+    } finally {
+      setPasskeyBusy(false);
     }
   };
 
@@ -65,6 +86,7 @@ export function Login({ onLogin, theme = "dark", onThemeToggle }) {
             {loading ? "Memuat..." : mode === "login" ? "Masuk" : "Daftar"}
           </button>
         </form>
+        {mode === "login" && <button type="button" onClick={signInWithPasskey} disabled={passkeyBusy} className="w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white font-bold text-sm rounded-lg border border-slate-700">{passkeyBusy ? "Menunggu autentikasi..." : "Masuk dengan Sidik Jari / Face ID"}</button>}
         <button onClick={() => setMode(mode === "login" ? "register" : "login")} className="w-full text-center text-[11px] text-slate-400 hover:text-white">
           {mode === "login" ? "Belum punya akun? Daftar (role USER)" : "Sudah punya akun? Masuk"}
         </button>

@@ -34,7 +34,7 @@ async function requireAuth(req, res, next) {
 function requirePermission(...allowed) {
   return (req, res, next) => {
     if (!req.user) return res.status(401).json({ error: "autentikasi diperlukan" });
-    const has = allowed.some((perm) => req.permissions.includes(perm));
+    const has = req.permissions.includes("*") || allowed.some((perm) => req.permissions.includes(perm));
     if (!has) {
       return res.status(403).json({ error: "akses ditolak: perlu permission " + allowed.join(" atau ") });
     }

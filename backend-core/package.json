@@ -11,9 +11,10 @@
     "seed": "node scripts/seed.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
+    "@simplewebauthn/server": "^13.1.2",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

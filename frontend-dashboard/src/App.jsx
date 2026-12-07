@@ -8,6 +8,7 @@ import { Legal } from "./pages/Legal";
 import { Gold } from "./pages/Gold";
 import { Admin } from "./pages/Admin";
 import { Audit } from "./pages/Audit";
+import { browserSupportsWebAuthn, startRegistration } from "@simplewebauthn/browser";
 import { api, getToken, setToken } from "./api/client";
 
 const PAGES = {
@@ -25,6 +26,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState("dashboard");
   const [theme, setTheme] = useState(() => window.localStorage.getItem("idce_theme") || "dark");
+  const [passkeySetup, setPasskeySetup] = useState("");
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -35,7 +37,14 @@ export default function App() {
 
   useEffect(() => {
     if (!getToken()) return setLoading(false);
-    api.me().then((d) => setAuth(d.user)).catch(() => setToken("")).finally(() => setLoading(false));
+    api.me().then((d) => {
+      setAuth(d.user);
+      if (d.user.permissions?.includes("transaction.transfer")) {
+        api.passkeyRegistrationOptions().then((options) => {
+          if (!options.pending) setPasskeySetup("Admin membuka pendaftaran biometrik untuk akun ini.");
+        }).catch(() => {});
+      }
+    }).catch(() => setToken("")).finally(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400 text-sm">Memuat...</div>;
@@ -48,6 +57,11 @@ export default function App() {
         onLogin={(user) => {
           setAuth(user);
           setActive("dashboard");
+          if (user.permissions?.includes("transaction.transfer")) {
+            api.passkeyRegistrationOptions().then((options) => {
+              if (!options.pending) setPasskeySetup("Admin membuka pendaftaran biometrik untuk akun ini.");
+            }).catch(() => {});
+          }
         }}
       />
     );
@@ -70,6 +84,22 @@ export default function App() {
           setAuth(null);
         }}
       />
+      {passkeySetup && (
+        <div className="mx-auto mt-4 max-w-4xl rounded-xl border border-amber-800 bg-amber-950/40 px-4 py-3 text-sm text-amber-200">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>{passkeySetup}</span>
+            <button type="button" onClick={async () => {
+              try {
+                if (!browserSupportsWebAuthn()) throw new Error("Browser ini belum mendukung passkey/WebAuthn.");
+                const options = await api.passkeyRegistrationOptions();
+                const credential = await startRegistration({ optionsJSON: options });
+                await api.passkeyRegistrationVerify(null, { ...credential, device_name: `Perangkat ${new Date().toLocaleDateString("id-ID")}` });
+                setPasskeySetup("");
+              } catch (error) { setPasskeySetup(error.message); }
+            }} className="rounded-lg bg-amber-600 px-3 py-1.5 font-bold text-slate-950">Daftarkan sidik jari / Face ID</button>
+          </div>
+        </div>
+      )}
       <main className="pb-16">
         <Page permissions={perms} />
       </main>

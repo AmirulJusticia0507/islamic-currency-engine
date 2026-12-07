@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { LegalNotaryCard } from "../components/LegalNotaryCard";
-import { BiometricPanel } from "../components/BiometricDevicePanel";
 
 function ContractRow({ contract, open, onToggle }) {
   const [verify, setVerify] = useState(null);
@@ -176,9 +175,6 @@ export function Legal() {
         )}
       </div>
 
-      <div className="max-w-2xl">
-        <BiometricPanel />
-      </div>
     </div>
   );
 }
