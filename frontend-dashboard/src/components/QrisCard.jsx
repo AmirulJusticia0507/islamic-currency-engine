@@ -1,89 +1,77 @@
 import { useState } from "react";
-import { api } from "../api/client";
 
-export function QrisCard({ initialWallet }) {
-  const [wallet, setWallet] = useState(initialWallet || "");
+const rupiah = (value) => new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+}).format(Number(value) || 0);
+
+export function QrisCard() {
   const [amount, setAmount] = useState("");
-  const [dataUrl, setDataUrl] = useState("");
-  const [payload, setPayload] = useState("");
-  const [copied, setCopied] = useState(false);
-  const [error, setError] = useState("");
-
-  const generate = async (e) => {
-    e.preventDefault();
-    setError("");
-    try {
-      const qty = amount ? Number(amount) : null;
-      const [img, pay] = await Promise.all([
-        api.getQrisImage(wallet, qty),
-        api.getQrisPayload(wallet, qty),
-      ]);
-      setDataUrl(img.dataUrl);
-      setPayload(pay.payload);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  const copy = async () => {
-    if (!payload) return;
-    await navigator.clipboard.writeText(payload);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-amber-400 uppercase tracking-widest">📷 Terima via QRIS</h3>
-        <span className="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-[11px] font-semibold">
-          EMVCo TLV2
+    <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-6 py-5">
+        <div>
+          <h3 className="text-sm font-bold uppercase tracking-widest text-amber-400">Bayar Sarf via QRIS</h3>
+          <p className="mt-1 text-xs text-slate-400">Pembayaran Rupiah untuk pembelian Dinar</p>
+        </div>
+        <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-300">
+          Segera tersedia
         </span>
       </div>
 
-      <form onSubmit={generate} className="space-y-3">
-        <input
-          value={wallet}
-          onChange={(e) => setWallet(e.target.value)}
-          placeholder="Wallet Address (penerima)"
-          className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-700 font-mono"
-          required
-        />
-        <div className="flex gap-3">
-          <input
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="Nominal Dinar (opsional)"
-            type="number"
-            min="0"
-            className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-700"
-          />
-          <button className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-lg transition-all shadow-md shadow-emerald-700/20">
-            Generate
-          </button>
-        </div>
-      </form>
-
-      {error && <p className="text-xs text-rose-400 bg-rose-900/40 border border-rose-900 rounded-lg px-3 py-2">{error}</p>}
-
-      {dataUrl && (
-        <div className="space-y-3">
-          <div className="flex justify-center bg-white rounded-xl p-4">
-            <img src={dataUrl} alt="QRIS" className="w-52 h-52" />
+      <div className="grid gap-6 p-6 md:grid-cols-[1fr_220px]">
+        <div className="space-y-4">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400" htmlFor="sarf-qris-amount">
+            Nominal pembayaran
+          </label>
+          <div className="flex items-center rounded-lg border border-slate-700 bg-slate-950 px-3 focus-within:border-emerald-600">
+            <span className="text-sm font-bold text-slate-500">Rp</span>
+            <input
+              id="sarf-qris-amount"
+              inputMode="numeric"
+              type="number"
+              min="1"
+              step="1000"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              placeholder="0"
+              className="w-full bg-transparent px-3 py-3 text-sm text-white outline-none placeholder:text-slate-600"
+            />
           </div>
-          <button
-            onClick={copy}
-            className="w-full px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-lg transition-all shadow-md shadow-amber-500/20"
-          >
-            {copied ? "✔ Payload Tersalin" : "📄 Salin Payload QRIS"}
-          </button>
-          {payload && (
-            <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-[10px] text-amber-400/80 break-all max-h-20 overflow-y-auto">
-              {payload}
+
+          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-400">Dibayar</span>
+              <span className="font-semibold text-white">{rupiah(amount)}</span>
             </div>
-          )}
+            <div className="my-3 border-t border-slate-800" />
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-400">Estimasi Dinar</span>
+              <span className="font-semibold text-amber-300">Kurs tampil saat aktif</span>
+            </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+              Jumlah Dinar final mengikuti kurs emas yang ditampilkan sebelum pembayaran dikonfirmasi.
+            </p>
+          </div>
+
+          <button type="button" disabled className="w-full cursor-not-allowed rounded-lg bg-slate-700 px-4 py-3 text-sm font-bold text-slate-400">
+            QRIS belum diaktifkan
+          </button>
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            Pembayaran akan diproses setelah merchant/provider QRIS terhubung. Saldo Dinar baru dicatat setelah pembayaran terkonfirmasi.
+          </p>
         </div>
-      )}
-    </div>
+
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-5 text-center">
+          <div aria-hidden="true" className="grid h-28 w-28 place-items-center rounded-xl border border-slate-800 bg-slate-900 text-4xl text-slate-600">
+            ▦
+          </div>
+          <p className="mt-4 text-xs font-semibold text-slate-300">QR pembayaran muncul di sini</p>
+          <p className="mt-1 text-[10px] text-slate-500">Setelah provider diaktifkan</p>
+        </div>
+      </div>
+    </section>
   );
 }

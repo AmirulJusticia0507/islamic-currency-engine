@@ -19,6 +19,7 @@ const PAGES = {
   gold: Gold,
   admin: Admin,
   audit: Audit,
+  escrow: Audit,
 };
 
 export default function App() {
@@ -106,7 +107,7 @@ export default function App() {
         </div>
       )}
       <main className="pb-16">
-        <Page permissions={perms} />
+        <Page permissions={perms} section={active} />
       </main>
     </div>
   );

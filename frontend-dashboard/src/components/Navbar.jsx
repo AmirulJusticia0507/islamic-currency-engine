@@ -6,7 +6,8 @@ const NAV_ITEMS = [
   { key: "gold", label: "Harga Emas", perm: "oracle.read" },
   { key: "reserves", label: "Vault Audit", perm: "reserve.read" },
   { key: "legal", label: "Legal & Notaris", perm: "legal.read" },
-  { key: "audit", label: "Audit & Escrow", perm: "audit.read" },
+  { key: "audit", label: "Audit Log", perm: "audit.read" },
+  { key: "escrow", label: "Escrow & Sengketa", perm: "escrow.read" },
   { key: "admin", label: "Admin User", perm: "user:manage" },
 ];
 

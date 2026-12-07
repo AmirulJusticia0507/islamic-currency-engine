@@ -22,7 +22,7 @@ function Section({ title, tone = "amber", children }) {
 
 const BTN = "px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all disabled:opacity-40";
 
-export function Audit({ permissions = [] }) {
+export function Audit({ permissions = [], section = "audit" }) {
   const [logs, setLogs] = useState([]);
   const [escrows, setEscrows] = useState([]);
   const [disputes, setDisputes] = useState([]);
@@ -34,11 +34,18 @@ export function Audit({ permissions = [] }) {
   const can = (p) => permissions.includes(p) || permissions.includes("user:manage");
 
   const load = async () => {
+    setError("");
     try {
-      const data = await Promise.allSettled([api.getAuditLogs(), api.listEscrows(), api.listDisputes(), api.getNotifications()]);
-      const [a, e, d, n] = data.map((x) => (x.status === "fulfilled" ? x.value : null));
-      if (a) setLogs(a.logs);
-      if (e) setEscrows(e.escrows);
+      if (section === "audit") {
+        const a = await api.getAuditLogs();
+        setLogs(a.logs);
+        return;
+      }
+      const tasks = [api.listEscrows()];
+      if (can("escrow.dispute") || can("escrow.resolve")) tasks.push(api.listDisputes());
+      if (can("notification.read")) tasks.push(api.getNotifications());
+      const [e, d, n] = await Promise.all(tasks);
+      setEscrows(e.escrows);
       if (d) setDisputes(d.disputes);
       if (n) setNotifications(n.notifications);
     } catch (err) {
@@ -48,7 +55,7 @@ export function Audit({ permissions = [] }) {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [section, permissions]);
 
   const act = async (key, fn) => {
     setBusy(key);
@@ -73,13 +80,13 @@ export function Audit({ permissions = [] }) {
   return (
     <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
       <div>
-        <h2 className="text-xl font-black text-white">Audit Trail & Smart Escrow</h2>
-        <p className="text-xs text-slate-400">Jejak audit tak berubah, escrow amanah, dan sengketa dituntaskan Tahkim / BASYARNAS.</p>
+        <h2 className="text-xl font-black text-white">{section === "audit" ? "Audit Log" : "Escrow & Sengketa"}</h2>
+        <p className="text-xs text-slate-400">{section === "audit" ? "Jejak aktivitas sistem yang tercatat." : "Kelola dana amanah dan penyelesaian sengketa."}</p>
       </div>
 
       {error && <div className="bg-rose-900/40 text-rose-400 border border-rose-900 rounded-xl px-4 py-3 text-xs">{error}</div>}
 
-      {can("escrow.write") && (
+      {section === "escrow" && can("escrow.write") && (
         <Section title="Buat Escrow Baru (hold dana)">
           <form onSubmit={onCreate} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
             <input value={form.payer_wallet} onChange={(e) => setForm({ ...form, payer_wallet: e.target.value })} placeholder="Wallet pembayar" className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white font-mono focus:border-amber-500 focus:outline-none" required />
@@ -91,7 +98,7 @@ export function Audit({ permissions = [] }) {
         </Section>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {section === "escrow" && <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Section title="Escrow">
           {escrows.length ? (
             escrows.map((esc) => (
@@ -165,9 +172,9 @@ export function Audit({ permissions = [] }) {
             <p className="text-xs text-slate-500">Belum ada sengketa.</p>
           )}
         </Section>
-      </div>
+      </div>}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {section === "escrow" && can("notification.read") && <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Section title="Notifikasi">
           {notifications.length ? (
             notifications.map((n) => (
@@ -185,7 +192,8 @@ export function Audit({ permissions = [] }) {
           )}
         </Section>
 
-        <Section title="Audit Log (immutable)">
+      </div>}
+      {section === "audit" && <Section title="Audit Log">
           <div className="max-h-96 overflow-auto">
             {logs.length ? (
               logs.map((l) => (
@@ -200,8 +208,7 @@ export function Audit({ permissions = [] }) {
               <p className="text-xs text-slate-500">Belum ada log.</p>
             )}
           </div>
-        </Section>
-      </div>
+        </Section>}
     </div>
   );
 }
