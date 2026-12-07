@@ -150,7 +150,7 @@ exports.register = async (req, res) => {
   if (!roleRecord) return res.status(400).json({ error: `role tidak dikenal: ${roleName}` });
 
   const user = await User.create({ user_id, password_hash: bcrypt.hashSync(password, 10), status: "ACTIVE" });
-  await user.addRole(roleRecord);
+  await user.setRoles([roleRecord]);
 
   res.status(201).json({ user: { user_id: user.user_id, roles: [roleName] }, token: signToken(user) });
 };

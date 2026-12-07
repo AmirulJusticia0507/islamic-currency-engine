@@ -9,7 +9,7 @@ router.post("/passkey/login/options", asyncHandler(authController.passkeyAuthent
 router.post("/passkey/login/verify", asyncHandler(authController.verifyPasskeyAuthentication));
 router.get("/me", requireAuth, asyncHandler(authController.me));
 router.get("/users", requireAuth, requirePermission("user:manage"), asyncHandler(authController.listUsers));
-router.post("/users/:user_id/roles", requireAuth, asyncHandler(authController.assignRole));
+router.post("/users/:user_id/roles", requireAuth, requirePermission("user:manage"), asyncHandler(authController.assignRole));
 router.get("/users/:user_id/passkeys", requireAuth, requirePermission("user:manage"), asyncHandler(authController.listPasskeys));
 router.delete("/users/:user_id/passkeys/:credential_id", requireAuth, requirePermission("user:manage"), asyncHandler(authController.revokePasskey));
 router.post("/users/:user_id/passkeys/options", requireAuth, asyncHandler(authController.passkeyRegistrationOptions));

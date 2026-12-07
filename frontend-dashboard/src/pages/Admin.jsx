@@ -92,20 +92,21 @@ export function Admin() {
               )) : <span className="text-xs text-slate-500">Belum ada role</span>}
               <div className="group relative">
                 <select
-                  value=""
-                  disabled={busyId === u.id || u.roles?.length === ROLE_OPTIONS.length}
+                  value={u.roles?.length > 1 ? "MULTIPLE" : (u.roles?.[0]?.name || "")}
+                  disabled={busyId === u.id}
                   onChange={(e) => onRole(u, e.target.value)}
-                  aria-label={`Tambahkan role untuk ${u.user_id}`}
-                  className="peer w-full appearance-none rounded-xl border border-emerald-700/50 bg-gradient-to-br from-slate-800 to-slate-900 py-2 pl-9 pr-9 text-xs font-semibold text-slate-200 shadow-lg shadow-black/10 outline-none transition hover:border-emerald-500/70 hover:to-slate-800 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-45"
+                  aria-label={`Role akun untuk ${u.user_id}`}
+                  className="peer w-full appearance-none rounded-xl border border-emerald-700/50 bg-gradient-to-br from-slate-800 to-slate-900 py-2 pl-9 pr-9 text-xs font-semibold text-slate-100 shadow-lg shadow-black/10 outline-none transition hover:border-emerald-500/70 hover:to-slate-800 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  <option value="" disabled>{u.roles?.length === ROLE_OPTIONS.length ? "Semua role terpasang" : "Tambah role…"}</option>
-                  {ROLE_OPTIONS.filter((role) => !u.roles?.some((current) => current.name === role)).map((r) => (
-                    <option key={r} value={r}>{r} · tambahkan ke akun</option>
+                  {!u.roles?.length && <option value="" disabled>Pilih role akun</option>}
+                  {u.roles?.length > 1 && <option value="MULTIPLE" disabled>Beberapa role · pilih untuk ganti</option>}
+                  {ROLE_OPTIONS.map((r) => (
+                    <option key={r} value={r}>{r}</option>
                   ))}
                 </select>
-                <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400 transition group-hover:scale-110">＋</span>
+                <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400 transition group-hover:rotate-[-25deg]">↻</span>
                 <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition peer-focus:rotate-180"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 shadow-xl group-hover:block">Tambahkan akses role</span>
+                <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 shadow-xl group-hover:block">Ganti role akun</span>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 items-center">
