@@ -3,7 +3,10 @@ const fs = require("fs");
 const path = require("path");
 
 function resolveKeyPath(envPath) {
-  return path.resolve(__dirname, "..", envPath || "./keys/private_key.pem");
+  const configuredPath = envPath || "./keys/private_key.pem";
+  // Vercel's function bundle is read-only; /tmp is writable for runtime-generated keys.
+  if (process.env.VERCEL) return path.join("/tmp", "idce-keys", path.basename(configuredPath));
+  return path.resolve(__dirname, "..", configuredPath);
 }
 
 function ensureKeysExist() {
