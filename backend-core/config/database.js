@@ -16,6 +16,8 @@ if (dialect === "sqlite") {
     logging: false,
   });
 } else if (dialect === "postgres") {
+  // Sequelize loads PostgreSQL drivers dynamically; import explicitly so serverless bundlers include it.
+  require("pg");
   // CockroachDB (NewSQL) menggunakan protokol PostgreSQL
   const postgresOptions = {
       host: process.env.COCKROACH_HOST || "127.0.0.1",
