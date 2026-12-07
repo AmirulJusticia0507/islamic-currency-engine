@@ -30,6 +30,8 @@ if (dialect === "sqlite") {
 
   if (process.env.DATABASE_URL) {
     // Provider-managed PostgreSQL (Neon, etc.) supplies a complete connection URI.
+    // Neon URLs omit the port; don't inherit CockroachDB's default port 26257.
+    postgresOptions.port = 5432;
     sequelize = new Sequelize(process.env.DATABASE_URL, postgresOptions);
   } else {
     postgresOptions.dialectOptions.ssl = process.env.COCKROACH_SSL === "true"
