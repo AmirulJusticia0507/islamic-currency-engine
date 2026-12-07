@@ -4,6 +4,8 @@ const cors = require("cors");
 const helmet = require("helmet");
 
 const { ensureKeysExist, getPublicKey } = require("./utils/keys");
+const { sequelize } = require("./models");
+const { seedAcl } = require("./config/seedAcl");
 const walletRoutes = require("./routes/wallet.routes");
 const transactionRoutes = require("./routes/transaction.routes");
 const legalRoutes = require("./routes/legal.routes");
@@ -32,6 +34,27 @@ app.use(cors({
   },
 }));
 app.use(express.json({ limit: "1mb" }));
+
+// Vercel invokes the Express app directly, so server.js startup hooks do not run there.
+let databaseReady;
+app.use(async (req, res, next) => {
+  try {
+    if (!databaseReady) {
+      databaseReady = (async () => {
+        await sequelize.authenticate();
+        await sequelize.sync({ alter: false });
+        await seedAcl();
+      })().catch((err) => {
+        databaseReady = null;
+        throw err;
+      });
+    }
+    await databaseReady;
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 app.get("/health", (req, res) => res.json({ status: "ok", engine: "islamic-currency-engine", time: new Date().toISOString() }));
 app.get("/public-key", (req, res) => res.json({ public_key: getPublicKey() }));

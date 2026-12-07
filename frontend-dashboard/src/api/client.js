@@ -12,7 +12,19 @@ export const getToken = () => _token;
 async function request(path, options = {}) {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (_token) headers.Authorization = `Bearer ${_token}`;
-  const res = await fetch(`${BASE_URL}${path}`, { headers, ...options });
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      headers,
+      signal: AbortSignal.timeout(20000),
+      ...options,
+    });
+  } catch (err) {
+    if (err.name === "TimeoutError" || err.name === "AbortError") {
+      throw new Error("Server terlalu lama merespons. Coba lagi beberapa saat.");
+    }
+    throw new Error("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || data.reason || `HTTP ${res.status}`);
   return data;

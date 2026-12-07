@@ -23,9 +23,9 @@ if (dialect === "sqlite") {
       host: process.env.COCKROACH_HOST || "127.0.0.1",
       port: parseInt(process.env.COCKROACH_PORT || "26257", 10),
       dialect: "postgres",
-      dialectOptions: { ssl: { rejectUnauthorized: false } },
+      dialectOptions: { ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 10000 },
       logging: false,
-      pool: { max: 20, min: 2, idle: 10000 },
+      pool: { max: 5, min: 0, idle: 10000, acquire: 10000 },
   };
 
   if (process.env.DATABASE_URL) {

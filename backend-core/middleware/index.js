@@ -13,7 +13,12 @@ function notFound(req, res) {
 }
 
 function errorHandler(err, req, res, next) {
-  console.error("[error]", err);
+  console.error("[error]", {
+    name: err.name,
+    message: err.message,
+    databaseMessage: err.original?.message || err.parent?.message,
+    databaseCode: err.original?.code || err.parent?.code,
+  });
   res.status(500).json({ error: "internal server error" });
 }
 
