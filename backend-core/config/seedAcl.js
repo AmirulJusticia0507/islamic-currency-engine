@@ -1,4 +1,4 @@
-const { Role, Permission, RolePermission } = require("../models");
+const { Role, Permission, RolePermission, User } = require("../models");
 
 const ACL = {
   ADMIN: ["*"],
@@ -30,6 +30,14 @@ async function seedAcl() {
       await RolePermission.bulkCreate(Object.values(byName).map((id) => ({ role_id: role.id, permission_id: id })));
     } else {
       await RolePermission.bulkCreate(permNames.map((n) => ({ role_id: role.id, permission_id: byName[n] })));
+    }
+  }
+  // Repair the built-in accounts if old additive role changes left them as ADMIN or roleless.
+  const defaultAccounts = { auditor: "AUDITOR", notaris: "NOTARY", legal: "LEGAL", user: "USER" };
+  for (const [userId, roleName] of Object.entries(defaultAccounts)) {
+    const account = await User.findOne({ where: { user_id: userId }, include: [{ model: Role, as: "roles" }] });
+    if (account && (!account.roles.length || account.roles.some((role) => role.name === "ADMIN"))) {
+      await account.setRoles([await Role.findOne({ where: { name: roleName } })]);
     }
   }
   return Role.findAll();

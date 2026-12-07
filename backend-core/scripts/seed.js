@@ -12,13 +12,13 @@ async function seed() {
   const roleByName = Object.fromEntries(roles.map((r) => [r.name, r]));
 
   const [admin] = await User.findOrCreate({ where: { user_id: "admin" }, defaults: { password_hash: bcrypt.hashSync("admin123", 10) } });
-  await admin.addRole(roleByName.ADMIN);
+  await admin.setRoles([roleByName.ADMIN]);
   const [auditor] = await User.findOrCreate({ where: { user_id: "auditor" }, defaults: { password_hash: bcrypt.hashSync("audit123", 10) } });
-  await auditor.addRole(roleByName.AUDITOR);
+  await auditor.setRoles([roleByName.AUDITOR]);
   const [notary] = await User.findOrCreate({ where: { user_id: "notaris" }, defaults: { password_hash: bcrypt.hashSync("notar123", 10) } });
-  await notary.addRole(roleByName.NOTARY);
+  await notary.setRoles([roleByName.NOTARY]);
   const [user] = await User.findOrCreate({ where: { user_id: "user" }, defaults: { password_hash: bcrypt.hashSync("user123", 10) } });
-  await user.addRole(roleByName.USER);
+  await user.setRoles([roleByName.USER]);
 
   const [alice] = await UserWallet.findOrCreate({ where: { user_id: "alice" }, defaults: { wallet_address: "IDCEALICE" + "A".repeat(50), balance_dinar: 1000 } });
   const [bob] = await UserWallet.findOrCreate({ where: { user_id: "bob" }, defaults: { wallet_address: "IDCEBOB" + "B".repeat(50), balance_dinar: 0 } });

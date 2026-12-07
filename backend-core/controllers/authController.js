@@ -150,7 +150,7 @@ exports.register = async (req, res) => {
   if (!roleRecord) return res.status(400).json({ error: `role tidak dikenal: ${roleName}` });
 
   const user = await User.create({ user_id, password_hash: bcrypt.hashSync(password, 10), status: "ACTIVE" });
-  await user.setRoles([roleRecord]);
+  await user.addRole(roleRecord);
 
   res.status(201).json({ user: { user_id: user.user_id, roles: [roleName] }, token: signToken(user) });
 };
@@ -184,7 +184,7 @@ exports.assignRole = async (req, res) => {
   const roleRecord = await Role.findOne({ where: { name: String(role).toUpperCase() } });
   if (!user || !roleRecord) return res.status(404).json({ error: "user atau role tidak ditemukan" });
 
-  await user.addRole(roleRecord);
+  await user.setRoles([roleRecord]);
   const fresh = await User.findByPk(user.id, { include: [{ model: Role, as: "roles" }] });
   res.json({ user: { user_id: fresh.user_id, roles: fresh.roles.map((r) => r.name) } });
 };
