@@ -58,4 +58,7 @@ html[data-theme="light"] input,
 html[data-theme="light"] textarea,
 html[data-theme="light"] select {
   color-scheme: light;
+  background-color: #ffffff;
+  color: #172033;
+  border-color: #cbd5e1;
 }

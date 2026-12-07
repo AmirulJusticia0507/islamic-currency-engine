@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 
 const ROLE_OPTIONS = ["ADMIN", "AUDITOR", "NOTARY", "LEGAL", "USER"];
+const ROLE_STYLES = {
+  ADMIN: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  AUDITOR: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+  NOTARY: "border-violet-500/30 bg-violet-500/10 text-violet-300",
+  LEGAL: "border-rose-500/30 bg-rose-500/10 text-rose-300",
+  USER: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+};
 
 export function Admin() {
   const [users, setUsers] = useState([]);
@@ -78,22 +85,28 @@ export function Admin() {
             <span className="text-xs font-mono text-white">{u.user_id}</span>
             <span className={`text-[11px] font-bold ${u.status === "ACTIVE" ? "text-emerald-400" : "text-rose-400"}`}>{u.status}</span>
             <div className="flex flex-wrap gap-2 items-center">
-              <span className="px-2 py-0.5 text-[10px] font-bold bg-slate-800 border border-slate-700 rounded-full text-amber-300">
-                {u.roles?.map((r) => r.name).join(", ") || "-"}
-              </span>
-              <select
-                value=""
-                disabled={busyId === u.id}
-                onChange={(e) => onRole(u, e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none disabled:opacity-40"
-              >
-                <option value="">Ganti role…</option>
-                {ROLE_OPTIONS.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
+              {u.roles?.length ? u.roles.map((role) => (
+                <span key={role.name} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-wide ${ROLE_STYLES[role.name] || "border-slate-700 bg-slate-800 text-slate-300"}`}>
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />{role.name}
+                </span>
+              )) : <span className="text-xs text-slate-500">Belum ada role</span>}
+              <div className="group relative">
+                <select
+                  value=""
+                  disabled={busyId === u.id || u.roles?.length === ROLE_OPTIONS.length}
+                  onChange={(e) => onRole(u, e.target.value)}
+                  aria-label={`Tambahkan role untuk ${u.user_id}`}
+                  className="peer w-full appearance-none rounded-xl border border-emerald-700/50 bg-gradient-to-br from-slate-800 to-slate-900 py-2 pl-9 pr-9 text-xs font-semibold text-slate-200 shadow-lg shadow-black/10 outline-none transition hover:border-emerald-500/70 hover:to-slate-800 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <option value="" disabled>{u.roles?.length === ROLE_OPTIONS.length ? "Semua role terpasang" : "Tambah role…"}</option>
+                  {ROLE_OPTIONS.filter((role) => !u.roles?.some((current) => current.name === role)).map((r) => (
+                    <option key={r} value={r}>{r} · tambahkan ke akun</option>
+                  ))}
+                </select>
+                <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400 transition group-hover:scale-110">＋</span>
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition peer-focus:rotate-180"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[10px] font-medium text-slate-300 shadow-xl group-hover:block">Tambahkan akses role</span>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2 items-center">
               {(passkeys[u.user_id] || []).map((p) => <span key={p.credential_id} className="inline-flex items-center gap-1 rounded-full bg-emerald-950 px-2 py-1 text-[10px] text-emerald-300">{p.pending ? "Pendaftaran menunggu user" : p.device_name}<button type="button" onClick={() => revokePasskey(u, p.credential_id)} className="ml-1 text-rose-300" aria-label="Hapus passkey">×</button></span>)}
